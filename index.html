@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodSaver | Restaurant Waste Management</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f7f3;
+    color: #26352b;
+}
+
+header {
+    background: #176b45;
+    color: white;
+    padding: 22px 6%;
+}
+
+header h1 { font-size: 27px; }
+header p { margin-top: 7px; color: #d5eadc; }
+
+.container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    margin-bottom: 18px;
+    color: #176b45;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000b;
+}
+
+.card p {
+    color: #68776c;
+    font-size: 14px;
+}
+
+.card h2 {
+    margin: 12px 0 0;
+    font-size: 27px;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-bottom: 25px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 9px 0 15px;
+    border: 1px solid #d8e1da;
+    border-radius: 7px;
+    background: white;
+}
+
+label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+button {
+    background: blue;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:hover { background: #126a40; }
+
+.delete-btn {
+    background: #dc3545;
+    padding: 8px 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e8eee9;
+    font-size: 14px;
+}
+
+th {
+    background: #eaf4ed;
+    color: #176b45;
+}
+
+.table-wrap { overflow-x: auto; }
+
+.chart-container {
+    height: 280px;
+    position: relative;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #68776c;
+}
+
+@media(max-width: 800px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .main-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 450px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .card { padding: 14px; }
+    .card h2 { font-size: 21px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌱 FoodSaver</h1>
+    <p>Smart Restaurant Food Waste Management System | EVS Project</p>
+</header>
+
+<div class="container">
+
+    <h2>Dashboard Overview</h2>
+
+    <section class="stats">
+        <div class="card">
+            <p>Total Food Waste</p>
+            <h2 id="totalWaste">0 kg</h2>
+        </div>
+
+        <div class="card">
+            <p>Food Donated</p>
+            <h2 id="totalDonated">0 kg</h2>
+        </div>
+
+        <div class="card">
+            <p>Composted</p>
+            <h2 id="totalComposted">0 kg</h2>
+        </div>
+
+        <div class="card">
+            <p>Sent to Landfill</p>
+            <h2 id="totalLandfill">0 kg</h2>
+        </div>
+    </section>
+
+    <div class="main-grid">
+
+        <section class="card">
+            <h2>➕ Add Food Waste</h2>
+
+            <form id="wasteForm">
+
+                <label>Food Name</label>
+                <input type="text" id="foodName"
+                    placeholder="Example: Cooked rice" required>
+
+                <label>Food Category</label>
+                <select id="category" required>
+                    <option value="">Select category</option>
+                    <option>Vegetables</option>
+                    <option>Cooked Food</option>
+                    <option>Fruits</option>
+                    <option>Dairy Products</option>
+                    <option>Bakery</option>
+                    <option>Other</option>
+                </select>
+
+                <label>Quantity (kg)</label>
+                <input type="number" id="quantity"
+                    min="0.01" step="0.01"
+                    placeholder="Enter quantity" required>
+
+                <label>Management Method</label>
+                <select id="method" required>
+                    <option value="">Select method</option>
+                    <option value="Donated">Donated</option>
+                    <option value="Composted">Composted</option>
+                    <option value="Biogas">Biogas</option>
+                    <option value="Landfill">Landfill / Disposal</option>
+                </select>
+
+                <label>Date</label>
+                <input type="date" id="date" required>
+
+                <label>Notes</label>
+                <textarea id="notes"
+                    placeholder="Additional details"></textarea>
+
+                <button type="submit">Save Food Waste</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>📊 Waste Analysis</h2>
+            <div class="chart-container">
+                <canvas id="wasteChart"></canvas>
+            </div>
+        </section>
+
+    </div>
+
+    <section class="card">
+        <h2>Food Waste Records</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Food</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Method</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="wasteTable">
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p>FoodSaver – Reduce Food Waste, Save Our Planet 🌍</p>
+    <p>Environmental Studies Project</p>
+</footer>
+
+<script>
+const form = document.getElementById("wasteForm");
+const table = document.getElementById("wasteTable");
+
+let records = JSON.parse(
+    localStorage.getItem("foodSaverRecords") || "[]"
+);
+
+document.getElementById("date").value =
+    new Date().toLocaleDateString("en-CA");
+
+const ctx = document.getElementById("wasteChart");
+
+const chart = new Chart(ctx, {
+    type: "doughnut",
+    data: {
+        labels: ["Donated", "Composted", "Biogas", "Landfill"],
+        datasets: [{
+            data: [0, 0, 0, 0],
+            backgroundColor: [
+                "#198754",
+                "#80b918",
+                "#36a2eb",
+                "#dc3545"
+            ],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: "bottom" }
+        }
+    }
+});
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const record = {
+        id: Date.now(),
+        food: document.getElementById("foodName").value.trim(),
+        category: document.getElementById("category").value,
+        quantity: Number(document.getElementById("quantity").value),
+        method: document.getElementById("method").value,
+        date: document.getElementById("date").value,
+        notes: document.getElementById("notes").value.trim()
+    };
+
+    if (!record.food || !record.date ||
+        !Number.isFinite(record.quantity) ||
+        record.quantity <= 0) {
+        alert("Please enter valid food waste details.");
+        return;
+    }
+
+    records.push(record);
+    saveRecords();
+    form.reset();
+
+    document.getElementById("date").value =
+        new Date().toLocaleDateString("en-CA");
+});
+
+function saveRecords() {
+    localStorage.setItem(
+        "foodSaverRecords",
+        JSON.stringify(records)
+    );
+    updateDashboard();
+}
+
+function updateDashboard() {
+
+    const totals = {
+        Donated: 0,
+        Composted: 0,
+        Biogas: 0,
+        Landfill: 0
+    };
+
+    let total = 0;
+
+    records.forEach(record => {
+        total += record.quantity;
+        totals[record.method] += record.quantity;
+    });
+
+    document.getElementById("totalWaste").textContent =
+        total.toFixed(2) + " kg";
+
+    document.getElementById("totalDonated").textContent =
+        totals.Donated.toFixed(2) + " kg";
+
+    document.getElementById("totalComposted").textContent =
+        totals.Composted.toFixed(2) + " kg";
+
+    document.getElementById("totalLandfill").textContent =
+        totals.Landfill.toFixed(2) + " kg";
+
+    chart.data.datasets[0].data = [
+        totals.Donated,
+        totals.Composted,
+        totals.Biogas,
+        totals.Landfill
+    ];
+
+    chart.update();
+
+    table.innerHTML = "";
+
+    records.slice().reverse().forEach(record => {
+
+        const row = document.createElement("tr");
+
+        [
+            record.food,
+            record.category,
+            record.quantity.toFixed(2) + " kg",
+            record.method,
+            record.date
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-btn";
+
+        deleteButton.addEventListener("click", () => {
+            if (confirm("Delete this record?")) {
+                records = records.filter(
+                    item => item.id !== record.id
+                );
+                saveRecords();
+            }
+        });
+
+        actionCell.appendChild(deleteButton);
+        row.appendChild(actionCell);
+        table.appendChild(row);
+    });
+}
+
+updateDashboard();
+</script>
+
+</body>
+</html>
